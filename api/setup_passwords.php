@@ -21,7 +21,7 @@
  *      (password_hash = '!locked!', written by database/adit_cms_complete.sql).
  *      A real password is never overwritten unless it is forced, so running it
  *      against a live site cannot lock anybody out.
- *   2. Browser access requires ?key=<JWT_SECRET>. JWT_SECRET is already a
+ *   2. Browser access requires  with X-Setup-Key: <INSTALL_KEY>. JWT_SECRET is already a
  *      full-compromise secret, so this grants no new capability, and it is
  *      never stored in this file. Compare is constant time.
  *   3. Every account it touches is flagged must_change_password = 1, and
@@ -129,7 +129,7 @@ $die = static function (string $message, int $code = 1) use ($out, $isCli): void
 require_once __DIR__ . '/config/config.php';
 
 if (!$isCli) {
-    $expected = defined('JWT_SECRET') ? (string) JWT_SECRET : '';
+    $expected = defined('INSTALL_KEY') ? (string) INSTALL_KEY : '';
 
     // POST and the X-Setup-Key header are preferred because a key in the query
     // string is written to the access log of every hop.
@@ -138,9 +138,7 @@ if (!$isCli) {
         $supplied = (string) $_POST['key'];
     } elseif (!empty($_SERVER['HTTP_X_SETUP_KEY'])) {
         $supplied = (string) $_SERVER['HTTP_X_SETUP_KEY'];
-    } elseif (isset($_GET['key'])) {
-        $supplied = (string) $_GET['key'];
-    }
+    } 
 
     if ($expected === '' || $supplied === '' || !hash_equals($expected, $supplied)) {
         // Uniform message and a small delay: do not help an attacker find the

@@ -7,9 +7,9 @@
  * because bcrypt output is salted by PHP's password_hash()).
  *
  * CLI   :  php database/install.php
- * Web   :  https://<your-host>/database/install.php?key=<INSTALL_KEY>
+ * Web   :  https://<your-host>/database/install.php (POST with X-Setup-Key: <INSTALL_KEY>)
  *
- * The web form is refused unless ?key= matches INSTALL_KEY, and it
+ * The web form is refused unless X-Setup-Key or POST key matches INSTALL_KEY, and it
  * refuses to run twice unless ?force=1 is also supplied. A lock file
  * is written on success so the installer cannot be replayed.
  */
@@ -137,9 +137,9 @@ if (!IS_CLI) {
     header('Content-Type: text/plain; charset=utf-8');
 
     $lockFile = __DIR__ . '/.installed.lock';
-    $supplied = $_GET['key'] ?? '';
+    $supplied = $_SERVER['HTTP_X_SETUP_KEY'] ?? ($_POST['key'] ?? '');
 
-    if (!hash_equals((string) INSTALL_KEY, (string) $supplied)) {
+    if (INSTALL_KEY === '' || !is_string($supplied) || $supplied === '' || !hash_equals((string) INSTALL_KEY, $supplied)) {
         http_response_code(403);
         exit("403 Forbidden\n\nInvalid or missing install key.\n");
     }

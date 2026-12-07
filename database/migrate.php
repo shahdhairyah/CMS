@@ -18,7 +18,8 @@
  */
 
 if (PHP_SAPI !== 'cli') {
-    header('Content-Type: text/plain; charset=utf-8');
+    http_response_code(403);
+    exit('CLI only');
 }
 
 $options = getopt('', ['host::', 'port::', 'user::', 'pass::', 'name::', 'dry-run', 'help']);

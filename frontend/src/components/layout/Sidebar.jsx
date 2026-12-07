@@ -96,16 +96,17 @@ const roleBadge = {
   student: 'bg-accent/10 text-accent-light border border-accent/20',
 };
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }) {
   const { user, role, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const items = menuItems[role] || menuItems.student;
+  const items = menuItems[role] || [];
+  const activePath = items.filter(item => location.pathname === item.path || location.pathname.startsWith(item.path + '/')).sort((a,b) => b.path.length - a.path.length)[0]?.path;
   const profile = user?.profile;
 
   return (
-    <aside className="h-screen sticky top-0 flex flex-col w-64 border-r border-surface-border bg-base overflow-hidden">
+    <aside className="h-[100dvh] sticky top-0 flex flex-col w-64 border-r border-surface-border bg-base overflow-hidden">
       {/* Header */}
       <div className="p-4 flex items-center border-b border-surface-border">
         <div className="flex items-center gap-3 min-w-0">
@@ -119,7 +120,7 @@ export default function Sidebar() {
           </div>
           <div className="leading-tight min-w-0">
             <p className="font-bold text-sm text-white tracking-tight">ADIT CMS</p>
-            <p className="text-[10px] text-muted truncate">A.D. Institute of Technology</p>
+            <p className="text-[10px] text-muted truncate">A. D. Patel Institute of Technology</p>
             <p className="text-[10px] text-muted">CVM University</p>
           </div>
         </div>
@@ -145,14 +146,16 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-1">
+      <nav aria-label="Portal navigation" className="flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-1">
         {items.map((item) => {
           const Icon = menuIconMap[item.icon];
-          const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
+          const isActive = activePath === item.path;
           return (
             <Link
               key={item.path}
               to={item.path}
+              onClick={onNavigate}
+              aria-current={isActive ? 'page' : undefined}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                 isActive
                   ? 'bg-surface-hover text-white font-medium'

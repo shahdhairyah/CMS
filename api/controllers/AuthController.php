@@ -221,12 +221,8 @@ class AuthController {
 
             $user = $this->userModel->findByEmail($email);
 
-            if (!$user) {
-                Response::error('Please check your email address. No account found with this email in our database.', 404);
-            }
-
-            if ($user['status'] !== 'active') {
-                Response::error('Your account is currently ' . htmlspecialchars($user['status']) . '. Please contact administration.', 403);
+            if (!$user || $user['status'] !== 'active') {
+                Response::success(null, 'If an active account exists, a reset email will be sent.');
             }
 
             $this->ensureAuthTables();
@@ -239,14 +235,14 @@ class AuthController {
 
             $sent = EmailHelper::sendPasswordReset($user['email'], $token);
             if (!$sent) {
-                Response::error('Failed to send reset email. Please try again later or contact support.', 500);
+                error_log('ADIT CMS: password reset delivery failed');
             }
 
-            Response::success(null, 'Password reset email sent successfully. Please check your inbox.');
+            Response::success(null, 'If an active account exists, a reset email will be sent.');
 
         } catch (Exception $e) {
             error_log("ADIT ForgotPassword error: " . $e->getMessage());
-            Response::error($e->getMessage() ?: 'An error occurred while processing your request.', 500);
+            Response::error('Unable to process the password reset request. Please try again later.', 500);
         }
     }
 
