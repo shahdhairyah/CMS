@@ -35,6 +35,9 @@ class DownloadToken {
      * @return array|null Decoded claims, or null when invalid/expired.
      */
     public static function validate(string $token): ?array {
+        if (!defined('JWT_SECRET') || strlen(JWT_SECRET) < 32 || strlen($token) > 4096) {
+            return null;
+        }
         $token = strtr(trim($token), '-_', '+/');
         $padded = str_pad($token, (int) (ceil(strlen($token) / 4) * 4), '=', STR_PAD_RIGHT);
         $json = base64_decode($padded, true);
@@ -45,7 +48,7 @@ class DownloadToken {
         if (!is_array($payload) || !isset($payload['sig'], $payload['exp'], $payload['id'], $payload['r'])) {
             return null;
         }
-        if ((int) $payload['exp'] < time()) {
+        if (!is_string($payload['sig']) || !is_int($payload['exp']) || $payload['exp'] <= time()) {
             return null;
         }
 
@@ -63,7 +66,10 @@ class DownloadToken {
     }
 
     private static function sign(array $payload): string {
-        $secret = defined('JWT_SECRET') ? JWT_SECRET : 'adit';
+        if (!defined('JWT_SECRET') || strlen(JWT_SECRET) < 32) {
+            throw new RuntimeException('Download signing key is not configured.');
+        }
+        $secret = JWT_SECRET;
         // Key separation: a download token can never be replayed as a JWT.
         ksort($payload);
         $body = json_encode($payload, JSON_UNESCAPED_SLASHES);

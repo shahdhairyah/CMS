@@ -15,6 +15,11 @@
  */
 
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+if (strlen((string) getenv('SETUP_DEFAULT_PASSWORD')) < 12) {
+    fwrite(STDERR, "Set SETUP_DEFAULT_PASSWORD to a unique temporary password of at least 12 characters before a fresh demo install.\n");
+    exit(1);
+}
 
 const IS_CLI = PHP_SAPI === 'cli';
 
@@ -25,7 +30,7 @@ if (!is_file($configPath)) {
 }
 require_once $configPath;
 
-$dsn  = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+$dsn  = 'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4';
 $log  = [];
 $fail = 0;
 
@@ -237,21 +242,21 @@ say('');
 say('[3/5] Setting real bcrypt password hashes');
 
 $demoAccounts = [
-    'admin@adit.edu'        => 'Admin@123',
-    'hod.ce@adit.edu'       => 'Hod@123',
-    'ravi.sharma@adit.edu'  => 'Faculty@123',
-    'priya.patel@adit.edu'  => 'Faculty@123',
-    'amit.trivedi@adit.edu' => 'Faculty@123',
-    'librarian@adit.edu'    => 'Lib@123',
-    'student01@adit.edu'    => 'Student@123',
-    'student02@adit.edu'    => 'Student@123',
-    'student03@adit.edu'    => 'Student@123',
-    'student04@adit.edu'    => 'Student@123',
-    'student05@adit.edu'    => 'Student@123',
-    'student06@adit.edu'    => 'Student@123',
+    'admin@adit.edu'        => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'hod.ce@adit.edu'       => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'ravi.sharma@adit.edu'  => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'priya.patel@adit.edu'  => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'amit.trivedi@adit.edu' => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'librarian@adit.edu'    => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'student01@adit.edu'    => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'student02@adit.edu'    => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'student03@adit.edu'    => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'student04@adit.edu'    => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'student05@adit.edu'    => (string) getenv('SETUP_DEFAULT_PASSWORD'),
+    'student06@adit.edu'    => (string) getenv('SETUP_DEFAULT_PASSWORD'),
 ];
 
-$update = $pdo->prepare('UPDATE users SET password_hash = ? WHERE email = ?');
+$update = $pdo->prepare('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE email = ?');
 $touched = 0;
 
 foreach ($demoAccounts as $email => $plain) {

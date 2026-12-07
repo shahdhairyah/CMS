@@ -1,3 +1,7 @@
+# ADIT CMS — upgrade notice
+
+Read [Upgrade and deployment guide](docs/UPGRADE.md) before running this branch. Credentials formerly committed to Git must be rotated. The browser installer and password setup are disabled; use CLI only. Generated dependencies, old ZIP backups and compiled builds are not source files. Historical sections below may describe old deployment instructions and must not be followed where they conflict with the upgrade guide.
+
 <div align="center">
 
 <img src="frontend/public/adit.webp" alt="ADIT logo" width="120" />
