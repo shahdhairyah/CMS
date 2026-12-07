@@ -8,11 +8,11 @@ class Database {
     protected $connection;
 
     private function __construct() {
-        $host     = defined('DB_HOST') ? DB_HOST : '127.0.0.1';
+        $host     = defined('DB_HOST') ? DB_HOST : 'sql306.infinityfree.com';
         $port     = defined('DB_PORT') ? DB_PORT : '3306';
-        $dbname   = defined('DB_NAME') ? DB_NAME : 'adit_cms';
-        $username = defined('DB_USER') ? DB_USER : 'root';
-        $password = defined('DB_PASS') ? DB_PASS : '';
+        $dbname   = defined('DB_NAME') ? DB_NAME : 'if0_41037297_adit';
+        $username = defined('DB_USER') ? DB_USER : 'if0_41037297';
+        $password = defined('DB_PASS') ? DB_PASS : 'QWZJ6jsdiOszKdA';
 
         $options = [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,

@@ -1,0 +1,13 @@
+# Local secrets and generated artifacts
+.env
+.env.*
+!.env.example
+frontend/node_modules/
+frontend/dist/
+*.zip
+*.log
+api/config/config.local.php
+database/.installed.lock
+api/uploads/*
+!api/uploads/**/
+!api/uploads/**/.gitkeep

@@ -63,7 +63,10 @@ class DownloadToken {
     }
 
     private static function sign(array $payload): string {
-        $secret = defined('JWT_SECRET') ? JWT_SECRET : 'adit';
+        if (!defined('JWT_SECRET') || strlen(JWT_SECRET) < 32) {
+            throw new RuntimeException('Download signing key is not configured');
+        }
+        $secret = JWT_SECRET;
         // Key separation: a download token can never be replayed as a JWT.
         ksort($payload);
         $body = json_encode($payload, JSON_UNESCAPED_SLASHES);
