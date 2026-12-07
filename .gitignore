@@ -1,0 +1,9 @@
+# Local-only configuration and generated artifacts
+.env
+.env.*
+!.env.example
+/api/config/local.php
+/frontend/node_modules/
+/frontend/dist/
+*.log
+/ADIT_CMS.zip

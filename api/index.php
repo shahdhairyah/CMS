@@ -26,8 +26,12 @@ require_once __DIR__ . '/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/middleware/RoleMiddleware.php';
 
 // --------------------------------------------------------------- CORS
-$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '*';
-header('Access-Control-Allow-Origin: ' . ($requestOrigin ?: '*'));
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+header('Vary: Origin');
+if ($requestOrigin !== '' && in_array($requestOrigin, CORS_ORIGINS, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+}
+header('Access-Control-Expose-Headers: Content-Disposition');
 header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Accept, Origin');
 header('Access-Control-Max-Age: 86400');
@@ -63,8 +67,7 @@ if (preg_match('#^/(?:index|router)\.php(?:/|$)#', $uri)) {
 // account out of /auth/change-password.
 define('ADIT_ROUTE_URI', $uri);
 
-// Debug log
-error_log("ADIT CMS: Method=$method URI=$uri");
+// Do not log request URLs or query values that may contain reset/download tokens.
 
 // Wrap everything in a global try-catch
 try {
@@ -74,10 +77,7 @@ try {
     http_response_code(500);
     $payload = [
         'success' => false,
-        'message' => $e->getMessage() ?: 'Internal server error',
-        'error'   => $e->getMessage(),
-        'file'    => basename($e->getFile()),
-        'line'    => $e->getLine()
+        'message' => 'Internal server error'
     ];
     echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit;
