@@ -4,7 +4,7 @@ import { getRoleName } from '../../utils/helpers';
 import { BellIcon, MenuIcon } from '../../utils/icons';
 import { announcementAPI } from '../../services/api';
 
-export default function Header({ onToggleSidebar }) {
+export default function Header({ onToggleSidebar, sidebarOpen = false }) {
   const { user, role } = useAuth();
   const profile = user?.profile;
   const [announcements, setAnnouncements] = useState([]);
@@ -15,7 +15,7 @@ export default function Header({ onToggleSidebar }) {
   const loadAnnouncements = useCallback(async () => {
     try {
       const res = await announcementAPI.getAll();
-      const list = res?.data || [];
+      const list = Array.isArray(res?.data) ? res.data : [];
       setAnnouncements(list);
       setUnread(list.filter((a) => !a.is_read).length);
     } catch {
@@ -42,17 +42,22 @@ export default function Header({ onToggleSidebar }) {
     setOpen(false);
     try {
       await announcementAPI.markRead(id);
+    } catch {
+      // A failed update should not create an unhandled promise rejection.
     } finally {
       loadAnnouncements();
     }
   };
 
   return (
-    <header className="h-16 border-b border-surface-border bg-base/80 backdrop-blur-xl sticky top-0 z-20">
-      <div className="h-full px-6 flex items-center justify-between gap-4">
+    <header className="cms-header h-16 border-b border-surface-border bg-base/80 backdrop-blur-xl sticky top-0 z-20">
+      <div className="h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
         <div className="flex items-center gap-4">
           <button
             onClick={onToggleSidebar}
+            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={sidebarOpen}
+            aria-controls={sidebarOpen ? 'mobile-navigation' : undefined}
             className="lg:hidden p-2 -ml-2 text-muted hover:text-muted-light hover:bg-surface-hover rounded-lg transition-colors"
           >
             <MenuIcon size={20} />
@@ -77,6 +82,7 @@ export default function Header({ onToggleSidebar }) {
             <button
               onClick={() => setOpen((v) => !v)}
               aria-label="Notifications"
+              aria-expanded={open}
               className="relative p-2 text-muted hover:text-muted-light hover:bg-surface-hover rounded-lg transition-colors"
             >
               <BellIcon size={18} />
@@ -88,7 +94,7 @@ export default function Header({ onToggleSidebar }) {
             </button>
 
             {open && (
-              <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto rounded-xl border border-surface-border bg-surface-raised shadow-xl shadow-black/40 z-30">
+              <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-5rem)] max-h-96 overflow-y-auto rounded-xl border border-surface-border bg-surface-raised shadow-xl shadow-black/40 z-30">
                 <p className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted border-b border-surface-border">
                   Announcements
                 </p>

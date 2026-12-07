@@ -26,13 +26,24 @@ require_once __DIR__ . '/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/middleware/RoleMiddleware.php';
 
 // --------------------------------------------------------------- CORS
-$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '*';
-header('Access-Control-Allow-Origin: ' . ($requestOrigin ?: '*'));
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+header('Vary: Origin');
+if ($requestOrigin !== '' && in_array($requestOrigin, CORS_ORIGINS, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+}
 header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Accept, Origin');
 header('Access-Control-Max-Age: 86400');
 header('X-Content-Type-Options: nosniff');
 header('Content-Type: application/json; charset=UTF-8');
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+if (strlen(JWT_SECRET) < 32 || DB_USER === '' || (IS_PRODUCTION && DB_PASS === '')) {
+    error_log('ADIT CMS: required deployment configuration is missing.');
+    http_response_code(503);
+    echo json_encode(['success' => false, 'message' => 'Service temporarily unavailable']);
+    exit;
+}
 
 // Handle preflight
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -74,10 +85,7 @@ try {
     http_response_code(500);
     $payload = [
         'success' => false,
-        'message' => $e->getMessage() ?: 'Internal server error',
-        'error'   => $e->getMessage(),
-        'file'    => basename($e->getFile()),
-        'line'    => $e->getLine()
+        'message' => 'Internal server error'
     ];
     echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit;

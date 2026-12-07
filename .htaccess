@@ -1,6 +1,11 @@
 RewriteEngine On
 RewriteBase /
 
+Options -Indexes
+RewriteRule ^(?:database|docs|\.git)(?:/|$) - [F,L,NC]
+RewriteRule ^api/(?:config|controllers|helpers|middleware|models|routes)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:.*\/)?[^/]+\.(?:sql|zip|env|bak|log|docx)$ - [F,L,NC]
+
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 

@@ -6,7 +6,7 @@
 class Response {
 
     private static function encode($data) {
-        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($json === false) {
             // Invalid UTF-8 (emoji typed into a name field, etc.) would otherwise
             // produce an empty 200 with a zero-length body.
