@@ -133,8 +133,9 @@ class AuthMiddleware {
             $row = $stmt->fetch();
         } catch (Throwable $e) {
             error_log('ADIT CMS: could not verify user status: ' . $e->getMessage());
-            // Do not lock everyone out if the database hiccups.
-            return true;
+            // Never authorize a request when current account status cannot be verified.
+            Response::error('Service temporarily unavailable', 503);
+            return false;
         }
 
         if (!$row) {

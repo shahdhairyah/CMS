@@ -246,7 +246,7 @@ class AuthController {
 
         } catch (Exception $e) {
             error_log("ADIT ForgotPassword error: " . $e->getMessage());
-            Response::error($e->getMessage() ?: 'An error occurred while processing your request.', 500);
+            Response::serverError('An error occurred while processing your request.');
         }
     }
 

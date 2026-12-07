@@ -17,6 +17,10 @@
 declare(strict_types=1);
 
 const IS_CLI = PHP_SAPI === 'cli';
+if (!IS_CLI) {
+    http_response_code(404);
+    exit;
+}
 
 // ---------------------------------------------------------------- config
 $configPath = __DIR__ . '/../api/config/config.php';

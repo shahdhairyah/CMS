@@ -14,8 +14,8 @@ html {
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #09090b;
-  color: #d4d4d8;
+  background-color: #0b1120;
+  color: #e1e9f5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.6;
@@ -167,7 +167,7 @@ select {
 }
 
 select option {
-  background-color: #1f1f23;
+  background-color: #1c2c44;
   color: #d4d4d8;
 }
 
@@ -177,7 +177,7 @@ input[type="radio"] {
 }
 
 ::placeholder {
-  color: #52525b;
+  color: #91a0b8;
 }
 
 .animate-stagger > * {
@@ -273,4 +273,34 @@ input[type="radio"] {
 
 @keyframes gradientShift {
   to { background-position: 200% center; }
+}
+
+/* Shared institutional design system: applies to public/auth and portal pages. */
+:root { color-scheme: dark; }
+body { font-feature-settings: "cv11", "ss01"; }
+.cms-shell { background: radial-gradient(ellipse at 85% 0%, #172b49 0%, #0b1120 48%); }
+.cms-sidebar { background: #101a2c; box-shadow: 8px 0 32px rgba(0,0,0,.10); }
+.cms-header { background-color: rgba(15,25,43,.94); }
+.cms-nav-label, .cms-eyebrow { color: #a6b5cf; font-size: .68rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; margin-bottom: .65rem; }
+.cms-nav-label { padding: .5rem .75rem 0; }
+.cms-nav-link[aria-current="page"] { background: #203858; box-shadow: inset 3px 0 #9bafff; }
+.cms-page-header { padding: 1.25rem; border: 1px solid #2a3c55; border-radius: 1rem; background: linear-gradient(115deg,#17283e,#111c2e); }
+.card, .stat-card { border-radius: 1rem; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+.btn-primary, .btn-secondary, .btn-success, .btn-danger { min-height: 42px; }
+.btn-primary { box-shadow: 0 3px 12px rgba(66,101,216,.24); }
+button:disabled { cursor: not-allowed; opacity: .6; }
+.input-field { min-height: 44px; }
+*:focus-visible { outline: 2px solid #a5b8ff; outline-offset: 3px; }
+.cms-skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 100; padding: .75rem 1rem; background: #fff; color: #0b1120; border-radius: .5rem; transform: translateY(-180%); }
+.cms-skip-link:focus { transform: none; }
+.cms-shell main { overflow-wrap: break-word; }
+.cms-shell th { letter-spacing: .025em; }
+.cms-shell tbody tr:hover { background-color: rgba(155,175,255,.035); }
+@media (max-width: 639px) {
+  .cms-page-header { padding: 1rem; }
+  .card, .stat-card { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .reveal-up { opacity: 1; transform: none; }
 }

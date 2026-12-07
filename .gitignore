@@ -1,0 +1,15 @@
+# Local secrets and generated files
+.env
+.env.*
+!.env.example
+*.local
+frontend/node_modules/
+frontend/dist/
+*.zip
+*.log
+api/uploads/*
+!api/uploads/.gitkeep
+!api/uploads/*/
+!api/uploads/*/.gitkeep
+api/uploads/*/*
+!api/uploads/*/.gitkeep
