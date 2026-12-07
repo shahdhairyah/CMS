@@ -46,7 +46,7 @@ export default function LoginPage() {
   ];
 
   return (
-    <div className="min-h-screen flex bg-base">
+    <div className="cms-auth min-h-screen flex bg-base">
       {/* Left side - Branding */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-accent-dim via-surface to-base">
         <div className="absolute inset-0 bg-noise opacity-50" />

@@ -101,7 +101,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen bg-base text-muted">
+    <div className="cms-public min-h-screen bg-base text-muted">
       {/* Scroll progress */}
       <div className="fixed top-0 inset-x-0 z-[60] h-0.5 bg-transparent pointer-events-none">
         <div

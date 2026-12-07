@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-base flex items-center justify-center p-6 sm:p-8 relative overflow-hidden">
+    <div className="cms-auth min-h-screen bg-base flex items-center justify-center p-6 sm:p-8 relative overflow-hidden">
       <div className="absolute inset-0 bg-noise opacity-30" />
       <div className="absolute inset-0 bg-grid" />
       <div className="absolute top-1/4 -left-40 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-pulse-slow" />

@@ -301,3 +301,17 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .reveal-up { opacity: 1 !important; transform: none !important; }
 }
+
+/* Public pages and auth surface */
+.cms-public { background-image: radial-gradient(ellipse at top right,#1e3b6f66,transparent 55%); }
+.cms-auth { background-image: radial-gradient(ellipse at top left,#1e3b6f77,transparent 65%); }
+.cms-auth form { max-width: 100%; }
+.cms-auth form label { line-height: 1.5; }
+.cms-auth input:not([type="checkbox"]):not([type="radio"]) { min-height: 46px; }
+.cms-stat { box-shadow: 0 6px 24px #02081740; border-radius: 1rem; }
+.cms-stat[role="button"]:hover { border-color: #7da4f0; }
+.cms-auth button:focus-visible, .cms-public a:focus-visible { outline: 2px solid #a4bbff; outline-offset: 4px; }
+@media (max-width: 480px) {
+  .cms-public h1, .cms-auth h1 { overflow-wrap: anywhere; }
+  .cms-shell .page-title { font-size: 1.35rem; }
+}

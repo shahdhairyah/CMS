@@ -33,11 +33,13 @@ function CardContent({ icon, label, value, subtext, color, trend }) {
 }
 
 export default function StatCard({ icon, label, value, subtext, color = 'primary', trend, onClick, premium }) {
+  const interaction = onClick ? { role: 'button', tabIndex: 0, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(e); } } } : {};
   if (premium) {
     return (
       <div
+        {...interaction}
         onClick={onClick}
-        className={`relative p-[1.5px] rounded-xl overflow-hidden shadow-glow-sm ${onClick ? 'cursor-pointer hover:border-accent/40' : ''}`}
+        className={`cms-stat relative p-[1.5px] rounded-xl overflow-hidden shadow-glow-sm ${onClick ? 'cursor-pointer hover:border-accent/40' : ''}`}
       >
         <div className="absolute inset-0 bg-[conic-gradient(from_0deg,#6366f1,#06b6d4,#f59e0b,#6366f1)] opacity-30 animate-spin-slow" />
         <div className="relative bg-surface-raised rounded-[10px] p-5 h-full transition-colors">
@@ -49,8 +51,9 @@ export default function StatCard({ icon, label, value, subtext, color = 'primary
 
   return (
     <div
-      onClick={onClick}
-      className={`bg-surface-raised rounded-xl border border-surface-border p-5 transition-colors ${onClick ? 'cursor-pointer hover:border-accent/40' : ''}`}
+      {...interaction}
+        onClick={onClick}
+      className={`cms-stat bg-surface-raised rounded-xl border border-surface-border p-5 transition-colors ${onClick ? 'cursor-pointer hover:border-accent/40' : ''}`}
     >
       <CardContent icon={icon} label={label} value={value} subtext={subtext} color={color} trend={trend} />
     </div>

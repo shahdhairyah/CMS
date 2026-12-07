@@ -18,7 +18,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-base text-white relative overflow-hidden flex flex-col justify-between">
+    <div className="cms-public min-h-screen bg-base text-white relative overflow-hidden flex flex-col justify-between">
       {/* Background Ambience */}
       <div className="absolute inset-0 bg-noise opacity-30 pointer-events-none" />
       <div className="absolute inset-0 bg-grid pointer-events-none" />
