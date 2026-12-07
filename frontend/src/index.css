@@ -274,3 +274,33 @@ input[type="radio"] {
 @keyframes gradientShift {
   to { background-position: 200% center; }
 }
+
+/* CMS design foundation: institutional midnight palette and accessible controls. */
+:root { color-scheme: dark; --cms-line:#29394d; --cms-focus:#93c5fd; }
+body { background:#0b1321; color:#e2e8f0; line-height:1.55; }
+.cms-shell { background: radial-gradient(ellipse at 90% 0%, #172944 0%, transparent 38%), #0b1321; }
+.cms-main { padding: clamp(1rem, 3vw, 2.5rem); }
+.cms-sidebar { background:#0f1b2c; border-color:var(--cms-line); }
+.cms-sidebar a[aria-current="page"] { background:#203a59; box-shadow:inset 3px 0 #60a5fa; }
+.cms-header { background:rgba(15,27,44,.94); border-color:var(--cms-line); }
+.cms-page-heading { padding-bottom:1.25rem; border-bottom:1px solid var(--cms-line); }
+.cms-page-heading h1 { font-size:clamp(1.45rem, 3vw, 2rem); line-height:1.2; letter-spacing:-.035em; overflow-wrap:anywhere; }
+.card,.stat-card { border-radius:1rem; box-shadow:0 8px 24px rgba(0,0,0,.14); }
+.input-field { min-height:44px; }
+.btn-primary,.btn-secondary,.btn-success,.btn-danger,.btn-ghost { min-height:42px; }
+.btn-primary { box-shadow:0 4px 14px rgba(37,99,235,.18); }
+button:disabled { cursor:not-allowed; opacity:.55; }
+:where(button,a,input,select,textarea):focus-visible { outline:2px solid var(--cms-focus); outline-offset:3px; }
+::placeholder { color:#94a3b8; }
+select option { background:#1e3047; color:#e2e8f0; }
+.cms-skip { position:fixed; top:0; left:1rem; z-index:100; transform:translateY(-150%); background:#eff6ff; color:#10233b; padding:.75rem 1rem; border-radius:.5rem; }
+.cms-skip:focus { transform:translateY(.5rem); }
+@media (max-width:640px) {
+  .cms-header > div { padding-inline:1rem; gap:.5rem; }
+  .cms-header .w-80 { width:min(20rem, calc(100vw - 5.5rem)); }
+  .cms-main .card,.cms-main .stat-card { padding:1rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+  .reveal-up { opacity:1!important; transform:none!important; }
+}

@@ -96,7 +96,7 @@ const roleBadge = {
   student: 'bg-accent/10 text-accent-light border border-accent/20',
 };
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }) {
   const { user, role, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -105,7 +105,7 @@ export default function Sidebar() {
   const profile = user?.profile;
 
   return (
-    <aside className="h-screen sticky top-0 flex flex-col w-64 border-r border-surface-border bg-base overflow-hidden">
+    <aside className="cms-sidebar h-screen sticky top-0 flex flex-col w-64 border-r border-surface-border bg-base overflow-hidden">
       {/* Header */}
       <div className="p-4 flex items-center border-b border-surface-border">
         <div className="flex items-center gap-3 min-w-0">
@@ -145,7 +145,7 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-1">
+      <nav aria-label="Portal navigation" className="flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-1">
         {items.map((item) => {
           const Icon = menuIconMap[item.icon];
           const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
@@ -153,6 +153,8 @@ export default function Sidebar() {
             <Link
               key={item.path}
               to={item.path}
+              onClick={onNavigate}
+              aria-current={isActive ? 'page' : undefined}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                 isActive
                   ? 'bg-surface-hover text-white font-medium'

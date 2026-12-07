@@ -4,7 +4,7 @@ import { getRoleName } from '../../utils/helpers';
 import { BellIcon, MenuIcon } from '../../utils/icons';
 import { announcementAPI } from '../../services/api';
 
-export default function Header({ onToggleSidebar }) {
+export default function Header({ onToggleSidebar, sidebarOpen }) {
   const { user, role } = useAuth();
   const profile = user?.profile;
   const [announcements, setAnnouncements] = useState([]);
@@ -42,16 +42,21 @@ export default function Header({ onToggleSidebar }) {
     setOpen(false);
     try {
       await announcementAPI.markRead(id);
+    } catch {
+      // Keep the notification list usable if marking as read fails.
     } finally {
       loadAnnouncements();
     }
   };
 
   return (
-    <header className="h-16 border-b border-surface-border bg-base/80 backdrop-blur-xl sticky top-0 z-20">
+    <header className="cms-header h-16 border-b border-surface-border bg-base/80 backdrop-blur-xl sticky top-0 z-20">
       <div className="h-full px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <button
+            type="button"
+            aria-label="Toggle portal navigation"
+            aria-expanded={Boolean(sidebarOpen)}
             onClick={onToggleSidebar}
             className="lg:hidden p-2 -ml-2 text-muted hover:text-muted-light hover:bg-surface-hover rounded-lg transition-colors"
           >
@@ -77,6 +82,7 @@ export default function Header({ onToggleSidebar }) {
             <button
               onClick={() => setOpen((v) => !v)}
               aria-label="Notifications"
+              aria-expanded={open}
               className="relative p-2 text-muted hover:text-muted-light hover:bg-surface-hover rounded-lg transition-colors"
             >
               <BellIcon size={18} />

@@ -1,36 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
 
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
+  const location = useLocation();
+  useEffect(() => { setSidebarOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const close = (event) => { if (event.key === 'Escape') setSidebarOpen(false); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [sidebarOpen]);
   return (
-    <div className="flex min-h-screen bg-base">
-      {/* Mobile overlay */}
+    <div className="cms-shell flex min-h-screen">
+      <a className="cms-skip" href="#cms-main">Skip to content</a>
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Mobile sidebar */}
-      <div className={`fixed inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-out lg:hidden ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <Sidebar />
-      </div>
-
-      {/* Desktop sidebar */}
-      <div className="hidden lg:flex">
-        <Sidebar />
-      </div>
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <Header onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
-        <main className="flex-1 p-6 lg:p-8 bg-base">
-          <div className="animate-fade-in max-w-7xl mx-auto">
-            {children}
+        <>
+          <button type="button" aria-label="Close navigation" className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setSidebarOpen(false)} />
+          <div id="cms-mobile-nav" className="fixed inset-y-0 left-0 z-40 lg:hidden">
+            <Sidebar onNavigate={() => setSidebarOpen(false)} />
           </div>
+        </>
+      )}
+      <div className="hidden lg:flex"><Sidebar /></div>
+      <div className="flex-1 flex flex-col min-w-0">
+        <Header sidebarOpen={sidebarOpen} onToggleSidebar={() => setSidebarOpen((open) => !open)} />
+        <main id="cms-main" tabIndex={-1} className="cms-main flex-1 min-w-0">
+          <div className="animate-fade-in max-w-7xl mx-auto">{children}</div>
         </main>
       </div>
     </div>

@@ -16,6 +16,7 @@ class DownloadToken {
     private const DEFAULT_TTL = 300; // 5 minutes
 
     public static function issue(string $resource, int $id, int $userId, ?int $ttl = null): string {
+        if (!defined('JWT_SECRET') || strlen(JWT_SECRET) < 32) { throw new RuntimeException('Download signing is not configured'); }
         $ttl = $ttl ?? self::DEFAULT_TTL;
         $now = time();
 
@@ -35,6 +36,7 @@ class DownloadToken {
      * @return array|null Decoded claims, or null when invalid/expired.
      */
     public static function validate(string $token): ?array {
+        if (!defined('JWT_SECRET') || strlen(JWT_SECRET) < 32 || strlen($token) > 8192) { return null; }
         $token = strtr(trim($token), '-_', '+/');
         $padded = str_pad($token, (int) (ceil(strlen($token) / 4) * 4), '=', STR_PAD_RIGHT);
         $json = base64_decode($padded, true);
@@ -50,6 +52,7 @@ class DownloadToken {
         }
 
         $signature = $payload['sig'];
+        if (!is_string($signature)) { return null; }
         unset($payload['sig']);
         if (!hash_equals(self::sign($payload), $signature)) {
             return null;
@@ -63,7 +66,7 @@ class DownloadToken {
     }
 
     private static function sign(array $payload): string {
-        $secret = defined('JWT_SECRET') ? JWT_SECRET : 'adit';
+        $secret = JWT_SECRET;
         // Key separation: a download token can never be replayed as a JWT.
         ksort($payload);
         $body = json_encode($payload, JSON_UNESCAPED_SLASHES);

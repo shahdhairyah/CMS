@@ -1,6 +1,10 @@
 RewriteEngine On
 RewriteBase /
 
+# Prevent public access to source/configuration and database backups.
+RewriteRule ^(?:database(?:/|\.sql$)|api/config(?:/|$)|\.git(?:/|$)) - [F,L,NC]
+RewriteRule ^(?:ADIT_CMS\.zip|\.env(?:\..*)?)$ - [F,L,NC]
+
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 

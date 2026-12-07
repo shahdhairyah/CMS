@@ -60,6 +60,7 @@ const LOCKED_SENTINEL = '!locked!';
 const BCRYPT_OPTIONS = ['cost' => 12];
 
 $isCli = PHP_SAPI === 'cli';
+if (!$isCli) { http_response_code(410); exit('CLI only'); }
 
 if (!$isCli) {
     header('Content-Type: text/plain; charset=utf-8');
