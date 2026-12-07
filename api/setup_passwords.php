@@ -48,9 +48,10 @@
  */
 
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 // The value the user asked for.
-const DEFAULT_PASSWORD = 'admin123';
+const DEFAULT_PASSWORD = '';
 
 // Marker written by database/adit_cms_complete.sql for accounts that have no
 // password yet. password_verify() can never match this, so a locked account
@@ -99,6 +100,9 @@ $force      = $isCli ? isset($flags['force'])  : !empty($_GET['force']);
 // so the plain admin123 default is used if it is absent.
 if ($isCli) {
     $password = $options['password'] ?? (getenv('SETUP_DEFAULT_PASSWORD') ?: DEFAULT_PASSWORD);
+    if (!$wantStatus && !$dryRun && strlen($password) < 12) {
+        fwrite(STDERR, "Supply SETUP_DEFAULT_PASSWORD (at least 12 characters).\n"); exit(1);
+    }
 } else {
     $password = (string) ($_POST['password'] ?? (getenv('SETUP_DEFAULT_PASSWORD') ?: DEFAULT_PASSWORD));
 }

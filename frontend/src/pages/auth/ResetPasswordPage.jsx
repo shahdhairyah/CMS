@@ -77,7 +77,7 @@ export default function ResetPasswordPage() {
 
   if (verifying) {
     return (
-      <div className="min-h-screen bg-base flex items-center justify-center p-8 relative overflow-hidden">
+      <div className="cms-auth min-h-screen bg-base flex items-center justify-center p-8 relative overflow-hidden">
         <div className="absolute inset-0 bg-noise opacity-30" />
         <div className="absolute inset-0 bg-grid" />
         <div className="text-center relative z-10">

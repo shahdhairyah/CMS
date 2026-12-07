@@ -38,6 +38,11 @@ class Response {
     }
 
     public static function error($message = 'Error', $statusCode = 400, $errors = null) {
+        if ($statusCode >= 500) {
+            error_log('ADIT CMS server error: ' . $message);
+            $message = 'Internal server error. Please try again or contact support.';
+            $errors = null;
+        }
         $response = [
             'success' => false,
             'message' => $message

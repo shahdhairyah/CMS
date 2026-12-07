@@ -1,14 +1,15 @@
 RewriteEngine On
 RewriteBase /
-
+RewriteRule ^(?:database(?:/|$)|docs(?:/|$)|api/(?:config|controllers|helpers|middleware|models|routes|tests)(?:/|$)) - [F,L,NC]
+RewriteRule ^(?:api/setup_passwords\.php|test\.php)$ - [F,L,NC]
+RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
+RewriteRule \.(?:sql|zip|bak|log|env|md|docx)$ - [F,L,NC]
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-
+RewriteRule ^api/?$ /api/index.php [QSA,L]
 RewriteCond %{REQUEST_URI} ^/api/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^api/(.+)$ /api/index.php [QSA,L]
-
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.html [L]
-
