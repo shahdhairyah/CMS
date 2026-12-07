@@ -7,7 +7,14 @@
 
 class JWT {
 
+    private static function configured(): bool {
+        return defined('JWT_SECRET') && is_string(JWT_SECRET) && strlen(JWT_SECRET) >= 32;
+    }
+
     public static function generate($userId, $email, $role) {
+        if (!self::configured()) {
+            throw new RuntimeException('JWT signing key is not configured');
+        }
         $header = self::base64UrlEncode(json_encode([
             'typ' => 'JWT',
             'alg' => 'HS256'
@@ -30,6 +37,7 @@ class JWT {
     }
 
     public static function validate($token) {
+        if (!self::configured() || !is_string($token) || strlen($token) > 8192) return false;
         $parts = explode('.', $token);
         if (count($parts) !== 3) {
             return false;
@@ -48,10 +56,15 @@ class JWT {
 
         $payloadData = json_decode(self::base64UrlDecode($payload), true);
 
-        // Check expiry
-        if (isset($payloadData['exp']) && $payloadData['exp'] < time()) {
-            return false;
-        }
+        $headerData = json_decode(self::base64UrlDecode($header), true);
+        if (!is_array($headerData) || ($headerData['alg'] ?? null) !== 'HS256' || !is_array($payloadData)) return false;
+        $now = time();
+        if (($payloadData['iss'] ?? null) !== JWT_ISSUER ||
+            !is_int($payloadData['exp'] ?? null) || $payloadData['exp'] <= $now ||
+            !is_int($payloadData['iat'] ?? null) || $payloadData['iat'] > $now + 60 ||
+            !filter_var($payloadData['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ||
+            !is_string($payloadData['email'] ?? null) ||
+            !in_array($payloadData['role'] ?? null, ['admin','hod','faculty','student','librarian'], true)) return false;
 
         return $payloadData;
     }
@@ -79,6 +92,6 @@ class JWT {
     }
 
     private static function base64UrlDecode($data) {
-        return base64_decode(strtr($data, '-_', '+/'));
+        return base64_decode(strtr($data, '-_', '+/'), true) ?: '';
     }
 }

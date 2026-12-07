@@ -39,7 +39,7 @@ export default class ErrorBoundary extends Component {
             >
               Go to Login
             </button>
-            {this.state.error && (
+            {import.meta.env.DEV && this.state.error && (
               <details className="mt-6 text-left">
                 <summary className="text-sm text-muted cursor-pointer hover:text-muted-light">Error details</summary>
                 <pre className="mt-2 text-xs text-danger bg-surface-raised rounded-xl p-4 overflow-auto max-h-40 border border-surface-border">

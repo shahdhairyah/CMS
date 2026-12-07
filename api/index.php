@@ -25,14 +25,29 @@ require_once __DIR__ . '/helpers/CashfreeHelper.php';
 require_once __DIR__ . '/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/middleware/RoleMiddleware.php';
 
-// --------------------------------------------------------------- CORS
-$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '*';
-header('Access-Control-Allow-Origin: ' . ($requestOrigin ?: '*'));
-header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Accept, Origin');
-header('Access-Control-Max-Age: 86400');
+// CORS: reflect only explicitly configured origins.
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+header('Vary: Origin');
 header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+header('X-Frame-Options: DENY');
 header('Content-Type: application/json; charset=UTF-8');
+// Same-origin browser requests may send Origin on POST.
+$host = $_SERVER['HTTP_HOST'] ?? '';
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$sameOrigin = $host !== '' && $requestOrigin === $scheme . '://' . $host;
+if ($requestOrigin !== '') {
+    if (!$sameOrigin && !in_array($requestOrigin, CORS_ORIGINS, true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Origin not allowed']);
+        exit;
+    }
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Accept');
+    header('Access-Control-Max-Age: 600');
+}
 
 // Handle preflight
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -74,10 +89,7 @@ try {
     http_response_code(500);
     $payload = [
         'success' => false,
-        'message' => $e->getMessage() ?: 'Internal server error',
-        'error'   => $e->getMessage(),
-        'file'    => basename($e->getFile()),
-        'line'    => $e->getLine()
+        'message' => 'Internal server error'
     ];
     echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit;
